@@ -1,7 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
   defineLink,
   defineObject,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -29,293 +34,327 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-// Governance shell: west-manifest gov/DomainGovernedArtifact from ./governance-core.mts (codex:awai-network-oac-wave4),
-// instead of a per-repository copy.
-import {
-  domainGovernedArtifact,
-  governedInterfaceMapping,
-  sptEgressPermitted,
-  sptExecutionMode,
-  sptGovernanceStatus,
-  sptValidationDigest,
-} from "./governance-core.mts";
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
+  apiName: "validationDigest",
+  packageName: "gov",
+  typeHint: "string",
+});
+export const sptExecutionMode = importSharedPropertyType({
+  apiName: "executionMode",
+  packageName: "gov",
+  typeHint: "string",
+});
+export const sptEgressPermitted = importSharedPropertyType({
+  apiName: "egressPermitted",
+  packageName: "gov",
+  typeHint: "boolean",
+});
+export const sptGovernanceStatus = importSharedPropertyType({
+  apiName: "governanceStatus",
+  packageName: "gov",
+  typeHint: "string",
+});
 
-export { domainGovernedArtifact, sptEgressPermitted, sptExecutionMode, sptGovernanceStatus, sptValidationDigest };
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
+  },
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
 
-const interfaceMapping = governedInterfaceMapping;
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
 
-export const objSurveyPermitRecord = defineObject({
-  apiName: "SurveyPermitRecord",
-  displayName: "Foreign Survey Permit Record",
-  pluralDisplayName: "Foreign Survey Permit Records",
-  description: "A permit issued by the National Bureau of Statistics (NBS) authorizing a market-research operator to conduct foreign-related surveys in China.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.BunruiTaikeiScheme",
+  displayName: "Bunrui Taikei Scheme",
+  pluralDisplayName: "Bunrui Taikei Schemes",
+  primaryKeyPropertyApiName: "schemeId",
+  titlePropertyApiName: "schemeId",
+  properties: [
+    { apiName: "schemeId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+const interfaceMapping = [
+  {
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
+    propertyMapping: [
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
+    ],
+  },
+];
+
+export const objIso3166ChnMarketResearchSchemeEntry = defineObject({
+  apiName: "Iso3166ChnMarketResearchSchemeEntry",
+  displayName: "ISO3166-CHN-MARKET-RESEARCH Scheme Entry",
+  pluralDisplayName: "ISO3166-CHN-MARKET-RESEARCH Scheme Entrys",
+  description: "Confirmed canonical scheme entry aligned to oac.BunruiTaikeiScheme (ISO3166-CHN-MARKET-RESEARCH).",
+  primaryKeyPropertyApiName: "schemeEntryId",
+  titlePropertyApiName: "schemeEntryId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    permitNumber: str(),
-    issuingAuthority: str(),
-    issueDate: ts(),
-    expiryDate: ts(),
-    operatorName: str(),
-    isActive: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    schemeEntryId: str(),
+    schemeCode: str(),
+    canonicalParentScheme: str(),
+    codebookDigest: str(),
+    revisionLabel: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objSurveyProject = defineObject({
-  apiName: "SurveyProject",
-  displayName: "Foreign Survey Project",
-  pluralDisplayName: "Foreign Survey Projects",
-  description: "An individual survey project conducted in China that involves foreign commissioning, funding, or co-conducting parties, requiring NBS project approval.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+export const objIso3166ChnMarketResearchConceptNode = defineObject({
+  apiName: "Iso3166ChnMarketResearchConceptNode",
+  displayName: "ISO3166-CHN-MARKET-RESEARCH Concept Node",
+  pluralDisplayName: "ISO3166-CHN-MARKET-RESEARCH Concept Nodes",
+  description: "Deterministic classification node implementing oac.KuniChiikiBunrui.",
+  primaryKeyPropertyApiName: "conceptNodeId",
+  titlePropertyApiName: "conceptNodeId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    projectCode: str(),
-    projectTitle: str(),
-    approvalStatus: str(),
-    approvalDate: ts(),
-    respondentCount: int(),
-    isCrossBorder: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    conceptNodeId: str(),
+    classificationCode: str(),
+    canonicalLabel: str(),
+    hierarchyDepth: int(),
+    parentConceptCode: str(),
+    schemeEntryId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objForeignPartyEntity = defineObject({
-  apiName: "ForeignPartyEntity",
-  displayName: "Foreign Party Entity",
-  pluralDisplayName: "Foreign Party Entitys",
-  description: "A foreign organization or individual that commissions, funds, or co-conducts a survey project in China, triggering 涉外调查 regulatory obligations.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+export const objIso3166ChnMarketResearchCrosswalkEdge = defineObject({
+  apiName: "Iso3166ChnMarketResearchCrosswalkEdge",
+  displayName: "ISO3166-CHN-MARKET-RESEARCH Crosswalk Edge",
+  pluralDisplayName: "ISO3166-CHN-MARKET-RESEARCH Crosswalk Edges",
+  description: "Deterministic typed crosswalk link connecting ISO3166-CHN-MARKET-RESEARCH concepts to external registries.",
+  primaryKeyPropertyApiName: "crosswalkEdgeId",
+  titlePropertyApiName: "crosswalkEdgeId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    entityName: str(),
-    countryCode: str(),
-    registrationNumber: str(),
-    engagementType: str(),
-    firstEngagementDate: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    crosswalkEdgeId: str(),
+    targetSchemeCode: str(),
+    targetConceptCode: str(),
+    mappingRelation: str(),
+    conceptNodeId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objIntegrityGovernorCheck = defineObject({
-  apiName: "IntegrityGovernorCheck",
-  displayName: "Survey Integrity Governor Check",
-  pluralDisplayName: "Survey Integrity Governor Checks",
-  description: "A compliance check executed by the Survey-Integrity Compliance Governor against a survey project or permit record.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+export const objIso3166ChnMarketResearchReceipt = defineObject({
+  apiName: "Iso3166ChnMarketResearchReceipt",
+  displayName: "ISO3166-CHN-MARKET-RESEARCH Yataverse Receipt",
+  pluralDisplayName: "ISO3166-CHN-MARKET-RESEARCH Yataverse Receipts",
+  description: "Content-addressed CARv2 / B2 persistence receipt for ISO3166-CHN-MARKET-RESEARCH.",
+  primaryKeyPropertyApiName: "receiptId",
+  titlePropertyApiName: "receiptId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    checkCode: str(),
-    checkResult: str(),
-    checkTimestamp: ts(),
-    severity: str(),
-    isResolved: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    receiptId: str(),
+    rootCid: str(),
+    storageBackend: str(),
+    verifiedAt: ts(),
+    schemeEntryId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objRegulatoryPhase = defineObject({
-  apiName: "RegulatoryPhase",
-  displayName: "Regulatory Phase",
-  pluralDisplayName: "Regulatory Phases",
-  description: "A defined phase in the foreign-survey compliance lifecycle, from permit application through project approval to post-survey reporting.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    phaseCode: str(),
-    phaseLabel: str(),
-    sequenceOrder: int(),
-    isMandatory: bool(),
-    estimatedDurationDays: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objAuditLedgerEntry = defineObject({
-  apiName: "AuditLedgerEntry",
-  displayName: "Audit Ledger Entry",
-  pluralDisplayName: "Audit Ledger Entrys",
-  description: "An immutable, append-only record of a compliance-relevant event in the foreign-survey lifecycle.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    eventCode: str(),
-    eventTimestamp: ts(),
-    actorId: str(),
-    payloadHash: str(),
-    isImmutable: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const linkSurveyPermitCoversProject = defineLink({
-  apiName: "surveyPermitCoversProject",
+export const linkSchemeToConceptNodes = defineLink({
+  apiName: "schemeToConceptNodes",
   one: {
-    object: objSurveyPermitRecord,
+    object: objIso3166ChnMarketResearchSchemeEntry,
     metadata: {
-      apiName: "coveredProjects",
-      displayName: "coveredProjects",
-      pluralDisplayName: "coveredProjects",
+      apiName: "conceptNodes",
+      displayName: "conceptNodes",
+      pluralDisplayName: "conceptNodes",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objSurveyProject,
+    object: objIso3166ChnMarketResearchConceptNode,
     metadata: {
-      apiName: "coveringPermit",
-      displayName: "coveringPermit",
-      pluralDisplayName: "coveringPermit",
+      apiName: "schemeEntry",
+      displayName: "schemeEntry",
+      pluralDisplayName: "schemeEntry",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "schemeEntryId",
 });
 
-export const linkProjectInvolvesForeignParty = defineLink({
-  apiName: "projectInvolvesForeignParty",
+export const linkConceptToCrosswalkEdges = defineLink({
+  apiName: "conceptToCrosswalkEdges",
   one: {
-    object: objSurveyProject,
+    object: objIso3166ChnMarketResearchConceptNode,
     metadata: {
-      apiName: "involvedForeignParties",
-      displayName: "involvedForeignParties",
-      pluralDisplayName: "involvedForeignParties",
+      apiName: "crosswalkEdges",
+      displayName: "crosswalkEdges",
+      pluralDisplayName: "crosswalkEdges",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objForeignPartyEntity,
+    object: objIso3166ChnMarketResearchCrosswalkEdge,
     metadata: {
-      apiName: "involvedProject",
-      displayName: "involvedProject",
-      pluralDisplayName: "involvedProject",
+      apiName: "sourceConcept",
+      displayName: "sourceConcept",
+      pluralDisplayName: "sourceConcept",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "conceptNodeId",
 });
 
-export const linkProjectHasGovernorCheck = defineLink({
-  apiName: "projectHasGovernorCheck",
+export const linkSchemeToReceipts = defineLink({
+  apiName: "schemeToReceipts",
   one: {
-    object: objSurveyProject,
+    object: objIso3166ChnMarketResearchSchemeEntry,
     metadata: {
-      apiName: "governorChecks",
-      displayName: "governorChecks",
-      pluralDisplayName: "governorChecks",
+      apiName: "persistenceReceipts",
+      displayName: "persistenceReceipts",
+      pluralDisplayName: "persistenceReceipts",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objIntegrityGovernorCheck,
+    object: objIso3166ChnMarketResearchReceipt,
     metadata: {
-      apiName: "checkedProject",
-      displayName: "checkedProject",
-      pluralDisplayName: "checkedProject",
+      apiName: "schemeEntry",
+      displayName: "schemeEntry",
+      pluralDisplayName: "schemeEntry",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "schemeEntryId",
 });
 
-export const linkProjectFollowsPhase = defineLink({
-  apiName: "projectFollowsPhase",
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "iso3166ChnMarketResearchToRepositoryAnchor",
   one: {
-    object: objSurveyProject,
+    object: extRepositoryAnchor as unknown as ObjectType,
     metadata: {
-      apiName: "phases",
-      displayName: "phases",
-      pluralDisplayName: "phases",
+      apiName: "iso3166ChnMarketResearchGovernedRecords",
+      displayName: "iso3166ChnMarketResearchGovernedRecords",
+      pluralDisplayName: "iso3166ChnMarketResearchGovernedRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objRegulatoryPhase,
+    object: objIso3166ChnMarketResearchSchemeEntry,
     metadata: {
-      apiName: "phaseOfProject",
-      displayName: "phaseOfProject",
-      pluralDisplayName: "phaseOfProject",
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "repositoryAnchorId",
 });
 
-export const linkProjectGeneratedLedgerEntry = defineLink({
-  apiName: "projectGeneratedLedgerEntry",
+export const linkToCanonicalParent = defineLink({
+  apiName: "iso3166ChnMarketResearchToCanonicalParent",
   one: {
-    object: objSurveyProject,
+    object: extCanonicalParent as unknown as ObjectType,
     metadata: {
-      apiName: "ledgerEntries",
-      displayName: "ledgerEntries",
-      pluralDisplayName: "ledgerEntries",
+      apiName: "iso3166ChnMarketResearchSchemeItems",
+      displayName: "iso3166ChnMarketResearchSchemeItems",
+      pluralDisplayName: "iso3166ChnMarketResearchSchemeItems",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objAuditLedgerEntry,
+    object: objIso3166ChnMarketResearchSchemeEntry,
     metadata: {
-      apiName: "sourceProject",
-      displayName: "sourceProject",
-      pluralDisplayName: "sourceProject",
+      apiName: "canonicalScheme",
+      displayName: "canonicalScheme",
+      pluralDisplayName: "canonicalScheme",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
-export const actionIssueSurveyPermit = defineCreateObjectAction({
-  objectType: objSurveyPermitRecord,
-  apiName: "issue-survey-permit",
-  displayName: "Issue Survey Permit",
-  description: "Create or renew a foreign-related survey permit record for a market-research operator, validating eligibility under NBS Decree No. 7.",
+export const actionConfirmTaxonomyScheme = defineCreateObjectAction({
+  objectType: objIso3166ChnMarketResearchSchemeEntry,
+  apiName: "confirm-taxonomy-scheme",
+  displayName: "Confirm Taxonomy Scheme",
+  description: "Confirm ISO3166-CHN-MARKET-RESEARCH scheme linkage to itonami .kotoba with VALIDATE_ONLY dry-run.",
   status: "active",
   parameterConfiguration: {
-    entityId: reqStr(),
-    permitNumber: reqStr(),
-    issuingAuthority: reqStr(),
-    issueDate: reqTs(),
+    schemeEntryId: reqStr(),
+    schemeCode: reqStr(),
+    canonicalParentScheme: reqStr(),
+    codebookDigest: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -324,17 +363,17 @@ export const actionIssueSurveyPermit = defineCreateObjectAction({
   },
 });
 
-export const actionSubmitProjectApproval = defineCreateObjectAction({
-  objectType: objSurveyProject,
-  apiName: "submit-project-approval",
-  displayName: "Submit Project Approval Request",
-  description: "Submit a foreign survey project to NBS for approval, attaching the governing permit and foreign-party details.",
+export const actionRegisterConceptNode = defineCreateObjectAction({
+  objectType: objIso3166ChnMarketResearchConceptNode,
+  apiName: "register-concept-node",
+  displayName: "Register Concept Node",
+  description: "Deterministically register a ISO3166-CHN-MARKET-RESEARCH concept node from the official codebook.",
   status: "active",
   parameterConfiguration: {
-    entityId: reqStr(),
-    projectCode: reqStr(),
-    projectTitle: reqStr(),
-    approvalStatus: reqStr(),
+    conceptNodeId: reqStr(),
+    classificationCode: reqStr(),
+    canonicalLabel: reqStr(),
+    hierarchyDepth: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -343,55 +382,17 @@ export const actionSubmitProjectApproval = defineCreateObjectAction({
   },
 });
 
-export const actionRunIntegrityGovernorCheck = defineCreateObjectAction({
-  objectType: objIntegrityGovernorCheck,
-  apiName: "run-integrity-governor-check",
-  displayName: "Run Integrity Governor Check",
-  description: "Execute the Survey-Integrity Compliance Governor against a survey project, evaluating flagship HARD rules such as foreign-survey-permit-missing.",
+export const actionRecordCrosswalkEdge = defineCreateObjectAction({
+  objectType: objIso3166ChnMarketResearchCrosswalkEdge,
+  apiName: "record-crosswalk-edge",
+  displayName: "Record Crosswalk Edge",
+  description: "Record a verified crosswalk edge from ISO3166-CHN-MARKET-RESEARCH.",
   status: "active",
   parameterConfiguration: {
-    entityId: reqStr(),
-    checkCode: reqStr(),
-    checkResult: reqStr(),
-    checkTimestamp: reqTs(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionRegisterForeignParty = defineCreateObjectAction({
-  objectType: objForeignPartyEntity,
-  apiName: "register-foreign-party",
-  displayName: "Register Foreign Party Entity",
-  description: "Register a new foreign party entity and link it to existing survey projects for compliance tracking.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    entityName: reqStr(),
-    countryCode: reqStr(),
-    registrationNumber: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionAppendAuditLedgerEntry = defineCreateObjectAction({
-  objectType: objAuditLedgerEntry,
-  apiName: "append-audit-ledger-entry",
-  displayName: "Append Audit Ledger Entry",
-  description: "Record an immutable audit event against a survey project or permit, ensuring tamper-evident compliance history.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    eventCode: reqStr(),
-    eventTimestamp: reqTs(),
-    actorId: reqStr(),
+    crosswalkEdgeId: reqStr(),
+    targetSchemeCode: reqStr(),
+    targetConceptCode: reqStr(),
+    mappingRelation: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
