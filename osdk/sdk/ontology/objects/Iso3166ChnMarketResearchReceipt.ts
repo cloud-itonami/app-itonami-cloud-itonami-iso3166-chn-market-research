@@ -1,11 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { SurveyPermitRecord } from './SurveyPermitRecord.js';
-import type { ForeignPartyEntity } from './ForeignPartyEntity.js';
-import type { IntegrityGovernorCheck } from './IntegrityGovernorCheck.js';
-import type { RegulatoryPhase } from './RegulatoryPhase.js';
-import type { AuditLedgerEntry } from './AuditLedgerEntry.js';
+import type { Iso3166ChnMarketResearchSchemeEntry } from './Iso3166ChnMarketResearchSchemeEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,43 +15,34 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace SurveyProject {
+export namespace Iso3166ChnMarketResearchReceipt {
   export type PropertyKeys =
-    | 'approvalDate'
-    | 'approvalStatus'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isCrossBorder'
-    | 'projectCode'
-    | 'projectTitle'
-    | 'respondentCount'
+    | 'ontologyVerificationState'
+    | 'receiptId'
+    | 'repositoryAnchorId'
+    | 'rootCid'
+    | 'schemeEntryId'
+    | 'storageBackend'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'verifiedAt';
 
   export interface Links {
-    readonly coveringPermit: $SingleLinkAccessor<SurveyPermitRecord>;
-    readonly governorChecks: IntegrityGovernorCheck.ObjectSet;
-    readonly involvedForeignParties: ForeignPartyEntity.ObjectSet;
-    readonly ledgerEntries: AuditLedgerEntry.ObjectSet;
-    readonly phases: RegulatoryPhase.ObjectSet;
+    readonly schemeEntry: $SingleLinkAccessor<Iso3166ChnMarketResearchSchemeEntry>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ApprovalDate'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly approvalDate: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'ApprovalStatus'
-     */
-    readonly approvalStatus: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -71,12 +58,6 @@ export namespace SurveyProject {
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
-     */
-    readonly entityId: $PropType['string'];
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -89,27 +70,39 @@ export namespace SurveyProject {
     /**
      *   property status: active
      *
-     *   display name: 'IsCrossBorder'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isCrossBorder: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ProjectCode'
+     *   display name: 'ReceiptId'
      */
-    readonly projectCode: $PropType['string'] | undefined;
+    readonly receiptId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'ProjectTitle'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly projectTitle: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RespondentCount'
+     *   display name: 'RootCid'
      */
-    readonly respondentCount: $PropType['integer'] | undefined;
+    readonly rootCid: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SchemeEntryId'
+     */
+    readonly schemeEntryId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StorageBackend'
+     */
+    readonly storageBackend: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -122,38 +115,47 @@ export namespace SurveyProject {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VerifiedAt'
+     */
+    readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<SurveyProject, SurveyProject.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<
+    Iso3166ChnMarketResearchReceipt,
+    Iso3166ChnMarketResearchReceipt.ObjectSet
+  > {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof SurveyProject.Props = keyof SurveyProject.Props,
-  > = $Osdk.Instance<SurveyProject, OPTIONS, K>;
+    K extends keyof Iso3166ChnMarketResearchReceipt.Props = keyof Iso3166ChnMarketResearchReceipt.Props,
+  > = $Osdk.Instance<Iso3166ChnMarketResearchReceipt, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof SurveyProject.Props = keyof SurveyProject.Props,
+    K extends keyof Iso3166ChnMarketResearchReceipt.Props = keyof Iso3166ChnMarketResearchReceipt.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface SurveyProject extends $ObjectTypeDefinition {
+export interface Iso3166ChnMarketResearchReceipt extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'SurveyProject';
-  primaryKeyApiName: 'entityId';
+  apiName: 'Iso3166ChnMarketResearchReceipt';
+  primaryKeyApiName: 'receiptId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: SurveyProject.ObjectSet;
-    props: SurveyProject.Props;
-    linksType: SurveyProject.Links;
-    strictProps: SurveyProject.StrictProps;
-    requiredProps: 'entityId';
-    apiName: 'SurveyProject';
-    description: 'An individual survey project conducted in China that involves foreign commissioning, funding, or co-conducting parties, requiring NBS project approval.';
-    displayName: 'Foreign Survey Project';
+    objectSet: Iso3166ChnMarketResearchReceipt.ObjectSet;
+    props: Iso3166ChnMarketResearchReceipt.Props;
+    linksType: Iso3166ChnMarketResearchReceipt.Links;
+    strictProps: Iso3166ChnMarketResearchReceipt.StrictProps;
+    requiredProps: 'receiptId';
+    apiName: 'Iso3166ChnMarketResearchReceipt';
+    description: 'Content-addressed CARv2 / B2 persistence receipt for ISO3166-CHN-MARKET-RESEARCH.';
+    displayName: 'ISO3166-CHN-MARKET-RESEARCH Yataverse Receipt';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -161,34 +163,24 @@ export interface SurveyProject extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      coveringPermit: $ObjectMetadata.Link<SurveyPermitRecord, false>;
-      governorChecks: $ObjectMetadata.Link<IntegrityGovernorCheck, true>;
-      involvedForeignParties: $ObjectMetadata.Link<ForeignPartyEntity, true>;
-      ledgerEntries: $ObjectMetadata.Link<AuditLedgerEntry, true>;
-      phases: $ObjectMetadata.Link<RegulatoryPhase, true>;
+      schemeEntry: $ObjectMetadata.Link<Iso3166ChnMarketResearchSchemeEntry, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'receiptId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'ApprovalDate'
+       *   display name: 'CanonicalTargetId'
        */
-      approvalDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'ApprovalStatus'
-       */
-      approvalStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -204,12 +196,6 @@ export interface SurveyProject extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
-       */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -222,27 +208,39 @@ export interface SurveyProject extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsCrossBorder'
+       *   display name: 'OntologyVerificationState'
        */
-      isCrossBorder: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ProjectCode'
+       *   display name: 'ReceiptId'
        */
-      projectCode: $PropertyDef<'string', 'nullable', 'single'>;
+      receiptId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ProjectTitle'
+       *   display name: 'RepositoryAnchorId'
        */
-      projectTitle: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RespondentCount'
+       *   display name: 'RootCid'
        */
-      respondentCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      rootCid: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SchemeEntryId'
+       */
+      schemeEntryId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StorageBackend'
+       */
+      storageBackend: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -255,22 +253,30 @@ export interface SurveyProject extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VerifiedAt'
+       */
+      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
-    rid: 'ri.SurveyProject';
+    rid: 'ri.Iso3166ChnMarketResearchReceipt';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'receiptId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const SurveyProject = {
+export const Iso3166ChnMarketResearchReceipt = {
   type: 'object',
-  apiName: 'SurveyProject',
+  apiName: 'Iso3166ChnMarketResearchReceipt',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'receiptId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.SurveyProject',
+    rid: 'ri.Iso3166ChnMarketResearchReceipt',
   },
-} satisfies SurveyProject & { internalDoNotUseMetadata: { rid: string } } as SurveyProject;
+} satisfies Iso3166ChnMarketResearchReceipt & {
+  internalDoNotUseMetadata: { rid: string };
+} as Iso3166ChnMarketResearchReceipt;
